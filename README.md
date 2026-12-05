@@ -2,11 +2,15 @@
 
 Composant de gestion ARM64 pour un hôte Pantavisor : Bash, DHCP, SSH par clé,
 synchronisation NTP, client `pvcontrol` et outils d'administration Kubernetes
-**kubectl, k0sctl et k9s inclus systématiquement**. Version propre au projet : **0.1.0**.
+**kubectl, k0sctl et k9s inclus systématiquement**. Version du producteur : [`VERSION`](VERSION).
 
 Une seule image et un seul composant sont produits : **`core`**. Les clients
 Kubernetes sont disponibles pour l'administration, même si aucun serveur k0s
 n'est déployé. Le serveur reste un composant indépendant.
+
+Core est l'unique conteneur de l'image usine de base. Pour l'intégrer à System,
+se connecter ou remplacer son rootfs **sur une installation existante** sans
+changer l'identité ni `/data`, suivre [le guide opérateur Core](docs/integration.md).
 
 Ce dépôt se construit sans checkout System ou k0s. Les dépendances publiques
 Yocto sont épinglées dans `kas/`. L'architecture initiale est ARMv8-A/musl ;
@@ -38,7 +42,7 @@ task package
 task oci
 ```
 
-L'export est `dist/core/` et l'image locale est `localhost/pantavisor-core:0.1.0`.
+L'export est `dist/core/` et l'image locale est `localhost/pantavisor-core:<VERSION>`.
 Le tag suit `VERSION`, également inscrite dans le label OCI et le descripteur.
 Aucune publication automatique n'est faite.
 
@@ -80,9 +84,8 @@ Projet neuf, versions réinitialisées ; aucune reprise d'historique Git.
 Le packaging exige les trois clients Kubernetes et leurs métadonnées de version.
 Les tests ARM64 exécutent Bash, kubectl, k0sctl et k9s sans condition de profil.
 Core est consommé par System dans les compositions base et k0s.
-Les workflows `.github/workflows/` exécutent les contrôles rapides et proposent
-un build froid/publication manuel sur runner `pantavisor`. Voir
-[l'automatisation](docs/automation.md). Aucun accès carte n'est nécessaire.
+Le workflow `.github/workflows/main.yml` pilote contrôles, build et release.
+Aucun accès carte n'est nécessaire aux tests de ce producteur.
 
 La [migration CI vers les Docker Actions](docs/ci-migration.md) décrit l'activation
 du nouveau workflow, les releases et les prérequis GitHub.
